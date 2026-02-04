@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fashion NGO Owner Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+
+<!-- Login Box -->
+<div id="loginBox" class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-lg mt-20">
+  <h2 class="text-2xl font-bold mb-4 text-center animate-pulse">Owner Login</h2>
+  <input type="password" id="password" placeholder="Enter password" class="w-full border rounded-lg px-4 py-2 mb-4 focus:ring-2 focus:ring-pink-500 outline-none" />
+  <button onclick="login()" class="w-full bg-pink-600 text-white py-2 rounded-lg hover:scale-105 transform transition">Login</button>
+  <p id="error" class="text-red-500 mt-2 text-center"></p>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden max-w-5xl mx-auto mt-10">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4 md:gap-0">
+    <h2 class="text-2xl font-bold animate-bounce">Submissions</h2>
+    <div class="flex gap-2 flex-wrap">
+      <button onclick="clearData()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:scale-105 transform transition">Clear All</button>
+      <button onclick="logout()" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:scale-105 transform transition">Logout</button>
+    </div>
+  </div>
+
+  <div id="tableWrapper" class="overflow-x-auto bg-white rounded-xl shadow-lg transition-opacity duration-700 opacity-0">
+    <table class="w-full table-auto border-collapse min-w-[700px]">
+      <thead class="bg-pink-600 text-white">
+        <tr>
+          <th class="border p-2">Full Name</th>
+          <th class="border p-2">Phone</th>
+          <th class="border p-2">Email</th>
+          <th class="border p-2">Support Types</th>
+          <th class="border p-2">Details</th>
+          <th class="border p-2">Donation (₦)</th>
+          <th class="border p-2">Date</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDkf-7P6xMSb1HfJ52xp2ohxpQtYKvqurw",
+    authDomain: "gab-o-78a8a.firebaseapp.com",
+    projectId: "gab-o-78a8a",
+    storageBucket: "gab-o-78a8a.appspot.com",
+    messagingSenderId: "245392509567",
+    appId: "1:245392509567:web:6d52bb92be8b05b486cd4a"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const OWNER_PASSWORD = "mummy"; // Change this to a strong password
+  const loginBox = document.getElementById("loginBox");
+  const dashboard = document.getElementById("dashboard");
+  const error = document.getElementById("error");
+  const tableWrapper = document.getElementById("tableWrapper");
+  const tableBody = document.getElementById("tableBody");
+
+  function login() {
+    const pass = document.getElementById("password").value;
+    if(pass === OWNER_PASSWORD){
+      localStorage.setItem("ownerLogin", "true");
+      showDashboard();
+    } else {
+      error.textContent = "Wrong password";
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem("ownerLogin");
+    location.reload();
+  }
+
+  function showDashboard() {
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    loadData();
+  }
+
+  async function loadData() {
+    tableBody.innerHTML = "";
+    const snapshot = await db.collection("submissions").orderBy("date","desc").get();
+    snapshot.forEach(doc => {
+      const item = doc.data();
+      const row = document.createElement("tr");
+      row.classList.add("text-center", "transition", "transform", "hover:scale-105", "hover:bg-pink-50");
+      row.innerHTML = `
+        <td class="border p-2">${item.fullName||"-"}</td>
+        <td class="border p-2">${item.phone||"-"}</td>
+        <td class="border p-2">${item.email||"-"}</td>
+        <td class="border p-2">${Array.isArray(item.supportType)?item.supportType.join(", ") : "-"}</td>
+        <td class="border p-2">${item.details||"-"}</td>
+        <td class="border p-2">${item.amount||"-"}</td>
+        <td class="border p-2">${item.date?new Date(item.date).toLocaleString():"-"}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+    tableWrapper.classList.remove("opacity-0");
+  }
+
+  async function clearData() {
+    if(confirm("Delete all records?")){
+      const snapshot = await db.collection("submissions").get();
+      snapshot.forEach(doc => doc.ref.delete());
+      loadData();
+    }
+  }
+
+  // Expose functions for onclick
+  window.login = login;
+  window.logout = logout;
+  window.clearData = clearData;
+
+  // Auto-login if already authenticated
+  if(localStorage.getItem("ownerLogin")==="true") showDashboard();
+
+  // Optional: live update every 5 seconds
+  setInterval(() => {
+    if(localStorage.getItem("ownerLogin")==="true") loadData();
+  }, 5000);
+
+});
+</script>
+
+</body>
+</html>

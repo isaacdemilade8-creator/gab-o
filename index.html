@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Our Fashion NGO</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white max-w-2xl w-full rounded-xl shadow-lg p-8">
+
+    <!-- Header -->
+    <div class="text-center mb-6">
+      <h1 class="text-3xl font-bold text-gray-800">
+        Support Our Fashion NGO
+      </h1>
+      <p class="text-gray-600 mt-2">
+        Help us empower creatives through fashion
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form id="supportForm" class="space-y-5">
+
+      <!-- Full Name -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+        <input type="text" name="fullName" placeholder="Enter your full name" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-pink-500 outline-none" required />
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+        <input type="tel" name="phone" placeholder="08012345678" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-pink-500 outline-none" required />
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+        <input type="email" name="email" placeholder="example@email.com" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-pink-500 outline-none" />
+      </div>
+
+      <!-- Support Type -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Type of Support</label>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Financial Donation" class="accent-pink-600" />
+            Financial Donation
+          </label>
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Clothing Donation" class="accent-pink-600" />
+            Clothing Donation
+          </label>
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Sewing Materials" class="accent-pink-600" />
+            Sewing Materials
+          </label>
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Mentorship" class="accent-pink-600" />
+            Mentorship
+          </label>
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Volunteering" class="accent-pink-600" />
+            Volunteering
+          </label>
+
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="supportType" value="Partnership" class="accent-pink-600" />
+            Partnership
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Support Details -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">How would you like to support us?</label>
+        <textarea name="details" rows="4" placeholder="Tell us more..." class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-pink-500 outline-none"></textarea>
+      </div>
+
+      <!-- Donation Amount -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Donation Amount (₦) (Optional)</label>
+        <input type="number" name="amount" placeholder="5000" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-pink-500 outline-none" />
+      </div>
+
+      <!-- Consent -->
+      <div class="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="consent" class="mt-1 accent-pink-600" required />
+        <p class="text-gray-600">I agree to be contacted regarding my support and partnership.</p>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="w-full bg-pink-600 text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition">
+        Submit Support Form
+      </button>
+
+    </form>
+
+  </div>
+
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkf-7P6xMSb1HfJ52xp2ohxpQtYKvqurw",
+      authDomain: "gab-o-78a8a.firebaseapp.com",
+      projectId: "gab-o-78a8a",
+      storageBucket: "gab-o-78a8a.appspot.com",
+      messagingSenderId: "245392509567",
+      appId: "1:245392509567:web:6d52bb92be8b05b486cd4a"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const form = document.getElementById("supportForm");
+
+    form.addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      // Collect checked checkboxes
+      const supportTypes = [];
+      form.querySelectorAll('input[name="supportType"]:checked').forEach(cb => {
+        supportTypes.push(cb.value);
+      });
+
+      const data = Object.fromEntries(formData);
+      data.supportType = supportTypes;
+      data.date = new Date().toISOString();
+
+      try {
+        await db.collection("submissions").add(data);
+        alert("Thank you for supporting us!");
+        form.reset();
+      } catch(err){
+        console.error(err);
+        alert("Failed to submit. Try again.");
+      }
+    });
+  </script>
+
+</body>
+</html>
